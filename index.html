@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scope Ledger</title>
+<style>
+  :root {
+    --surface: #fcfcfb;
+    --plane: #f9f9f7;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --scope1: #2a78d6;
+    --scope2: #eb6834;
+    --scope3: #1baf7a;
+    --good: #0ca30c;
+    --warning: #fab219;
+    --card-shadow: 0 1px 2px rgba(11,11,11,0.05), 0 4px 16px rgba(11,11,11,0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface: #1a1a19;
+      --plane: #0d0d0d;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --border: rgba(255,255,255,0.10);
+      --scope1: #3987e5;
+      --scope2: #d95926;
+      --scope3: #199e70;
+      --good: #0ca30c;
+      --warning: #fab219;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --surface: #1a1a19;
+    --plane: #0d0d0d;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --baseline: #383835;
+    --border: rgba(255,255,255,0.10);
+    --scope1: #3987e5;
+    --scope2: #d95926;
+    --scope3: #199e70;
+    --good: #0ca30c;
+    --warning: #fab219;
+    --card-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--plane);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono { font-family: "SF Mono", "Menlo", Consolas, monospace; }
+
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 22px 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  header.masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-bottom: 1px solid var(--grid);
+    padding-bottom: 24px;
+  }
+
+  .eyebrow {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 68ch;
+    margin: 0;
+  }
+
+  .source-line {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .source-line a { color: var(--ink-2); }
+
+  h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+
+  .scope-explainer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .scope-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: var(--card-shadow);
+    border-left: 3px solid var(--dot, var(--ink));
+  }
+  .scope-card[data-scope="1"] { --dot: var(--scope1); }
+  .scope-card[data-scope="2"] { --dot: var(--scope2); }
+  .scope-card[data-scope="3"] { --dot: var(--scope3); }
+
+  .scope-card .tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dot);
+  }
+  .scope-card h3 { font-size: 14.5px; font-weight: 700; margin: 4px 0 4px; }
+  .scope-card p { font-size: 13px; color: var(--ink-2); margin: 0; }
+
+  /* ---------- toolbar ---------- */
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  button.action {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button.action:hover { background: var(--grid); }
+  button.action.primary {
+    background: var(--scope1);
+    border-color: var(--scope1);
+    color: #fff;
+  }
+  button.action:focus-visible { outline: 2px solid var(--scope1); outline-offset: 2px; }
+
+  /* ---------- input panel ---------- */
+
+  .scope-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .scope-group-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--grid);
+    border-left: 4px solid var(--dot, var(--ink));
+  }
+  .scope-group-head .num {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--dot);
+  }
+  .scope-group-head h3 { font-size: 14px; font-weight: 700; margin: 0; }
+  .scope-group-head .sub { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+  .entry-row {
+    display: grid;
+    grid-template-columns: 1.6fr 0.8fr 0.6fr 1fr 0.9fr;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--grid);
+    font-size: 13.5px;
+  }
+  .entry-row:last-child { border-bottom: none; }
+  .entry-row .label { font-weight: 600; }
+  .entry-row .factor-note { font-size: 11.5px; color: var(--muted); }
+
+  .entry-row input[type="number"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--plane);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .entry-row input[type="number"]:focus-visible { outline: 2px solid var(--scope1); outline-offset: 1px; }
+
+  select.quality {
+    font-family: inherit;
+    font-size: 12.5px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--plane);
+    color: var(--ink);
+  }
+
+  .result-cell {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  /* ---------- Scope 3 framework chips ---------- */
+
+  .cat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .cat-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 100px;
+    background: var(--plane);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .cat-chip .n { font-weight: 700; color: var(--muted); flex-shrink: 0; }
+  .cat-chip.active {
+    background: color-mix(in srgb, var(--scope3) 12%, var(--surface));
+    border-color: var(--scope3);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .cat-chip.active .n { color: var(--scope3); }
+
+  /* ---------- results ---------- */
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+  }
+
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .hero-card .tag { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .hero-card .figure { font-size: 42px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero-card .unit { font-size: 13px; color: var(--ink-2); }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    padding: 18px 20px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .legend-row { display: flex; align-items: center; gap: 8px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .legend-val { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+  /* ---------- table ---------- */
+
+  .table-wrap { overflow-x: auto; }
+  table.ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.ledger th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--grid);
+  }
+  table.ledger td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--grid);
+    vertical-align: top;
+  }
+  table.ledger td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.ledger tr:last-child td { border-bottom: none; }
+
+  .quality-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 100px;
+  }
+  .quality-badge.measured { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+  .quality-badge.estimated { color: var(--warning); background: color-mix(in srgb, var(--warning) 20%, transparent); }
+  .quality-badge::before { content: "●"; font-size: 8px; }
+
+  .factor-source { font-size: 11px; color: var(--muted); }
+
+  footer.method {
+    border-top: 1px solid var(--grid);
+    padding-top: 16px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  footer.method a { color: var(--ink-2); }
+
+  @media (max-width: 760px) {
+    .scope-explainer { grid-template-columns: 1fr; }
+    .entry-row { grid-template-columns: 1fr; gap: 4px; }
+    .entry-row .result-cell { text-align: left; }
+    .results-grid { grid-template-columns: 1fr; }
+    .chart-card { flex-direction: column; align-items: stretch; }
+  }
+</style>
+
+<div class="page">
+
+  <header class="masthead">
+    <div class="eyebrow">GHG Protocol · Scope 1&ndash;3 calculator</div>
+    <h1>Scope Ledger</h1>
+    <p class="lede">Job ads keep asking for "GHG Protocol familiarity." This is what that actually means in practice &mdash; so instead of just claiming it, I built it: real UK Government emission factors, correctly split across Scope 1, 2 and 3, sourced and labelled below.</p>
+    <p class="source-line">Core factors: <a href="https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026" target="_blank" rel="noopener">UK Government GHG Conversion Factors for Company Reporting 2026</a> (DESNZ/DEFRA, published 11 June 2026, updated 31 July 2026).</p>
+  </header>
+
+  <section aria-labelledby="scopes-heading">
+    <h2 id="scopes-heading">The three scopes</h2>
+    <div class="scope-explainer">
+      <div class="scope-card" data-scope="1">
+        <span class="tag">Scope 1</span>
+        <h3>Direct</h3>
+        <p>Emissions from things you own or control directly &mdash; a gas boiler, a company van's fuel tank.</p>
+      </div>
+      <div class="scope-card" data-scope="2">
+        <span class="tag">Scope 2</span>
+        <h3>Purchased energy</h3>
+        <p>Emissions created generating the electricity, heat or steam you buy in.</p>
+      </div>
+      <div class="scope-card" data-scope="3">
+        <span class="tag">Scope 3</span>
+        <h3>Value chain</h3>
+        <p>Everything else &mdash; supply chain, business travel, waste, how a product gets used after you sell it. Usually the largest share.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <h2 style="margin:0;">Activity data</h2>
+      <span class="quality-badge estimated" id="example-badge" style="display:none;">Example data shown &mdash; edit any field to try your own</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="action" id="btn-example" type="button">Reload example</button>
+      <button class="action" id="btn-clear" type="button">Clear all</button>
+    </div>
+  </div>
+
+  <div class="scope-group" data-scope="1">
+    <div class="scope-group-head">
+      <span class="num">SCOPE 1</span>
+      <h3>Direct emissions &mdash; stationary &amp; mobile combustion</h3>
+      <span class="sub">Fuel you burn yourself</span>
+    </div>
+    <div class="entry-row">
+      <span class="label">Natural gas<br><span class="factor-note mono">0.18231 kgCO2e / kWh</span></span>
+      <input type="number" min="0" step="any" data-key="gas" placeholder="0" aria-label="Natural gas, kWh">
+      <span class="mono">kWh</span>
+      <select class="quality" data-key="gas-q" aria-label="Natural gas data quality">
+        <option value="measured">Measured</option>
+        <option value="estimated">Estimated</option>
+      </select>
+      <span class="result-cell mono" data-result="gas">0 kg</span>
+    </div>
+    <div class="entry-row">
+      <span class="label">Diesel (owned vehicles)<br><span class="factor-note mono">2.58354 kgCO2e / litre</span></span>
+      <input type="number" min="0" step="any" data-key="diesel" placeholder="0" aria-label="Diesel, litres">
+      <span class="mono">litres</span>
+      <select class="quality" data-key="diesel-q" aria-label="Diesel data quality">
+        <option value="measured">Measured</option>
+        <option value="estimated">Estimated</option>
+      </select>
+      <span class="result-cell mono" data-result="diesel">0 kg</span>
+    </div>
+    <div class="entry-row">
+      <span class="label">Petrol (owned vehicles)<br><span class="factor-note mono">2.07500 kgCO2e / litre</span></span>
+      <input type="number" min="0" step="any" data-key="petrol" placeholder="0" aria-label="Petrol, litres">
+      <span class="mono">litres</span>
+      <select class="quality" data-key="petrol-q" aria-label="Petrol data quality">
+        <option value="measured">Measured</option>
+        <option value="estimated">Estimated</option>
+      </select>
+      <span class="result-cell mono" data-result="petrol">0 kg</span>
+    </div>
+  </div>
+
+  <div class="scope-group" data-scope="2">
+    <div class="scope-group-head">
+      <span class="num">SCOPE 2</span>
+      <h3>Purchased electricity</h3>
+      <span class="sub">Location-based method</span>
+    </div>
+    <div class="entry-row">
+      <span class="label">Grid electricity<br><span class="factor-note mono">0.13096 kgCO2e / kWh</span></span>
+      <input type="number" min="0" step="any" data-key="elec" placeholder="0" aria-label="Grid electricity, kWh">
+      <span class="mono">kWh</span>
+      <select class="quality" data-key="elec-q" aria-label="Electricity data quality">
+        <option value="measured">Measured</option>
+        <option value="estimated">Estimated</option>
+      </select>
+      <span class="result-cell mono" data-result="elec">0 kg</span>
+    </div>
+  </div>
+
+  <div class="scope-group" data-scope="3">
+    <div class="scope-group-head">
+      <span class="num">SCOPE 3</span>
+      <h3>Category 6 &mdash; Business travel</h3>
+      <span class="sub">Not in an owned vehicle</span>
+    </div>
+    <div class="entry-row">
+      <span class="label">Rail<br><span class="factor-note mono">0.03546 kgCO2e / km</span></span>
+      <input type="number" min="0" step="any" data-key="rail" placeholder="0" aria-label="Rail, km">
+      <span class="mono">km</span>
+      <select class="quality" data-key="rail-q" aria-label="Rail data quality">
+        <option value="measured">Measured</option>
+        <option value="estimated">Estimated</option>
+      </select>
+      <span class="result-cell mono" data-result="rail">0 kg</span>
+    </div>
+    <div class="entry-row">
+      <span class="label">Flights, short-haul economy<br><span class="factor-note mono">0.12576 kgCO2e / passenger-km (incl. RF)</span></span>
+      <input type="number" min="0" step="any" data-key="flight" placeholder="0" aria-label="Flights, passenger-km">
+      <span class="mono">pax-km</span>
+      <select class="quality" data-key="flight-q" aria-label="Flight data quality">
+        <option value="measured">Measured</option>
+        <option value="estimated">Estimated</option>
+      </select>
+      <span class="result-cell mono" data-result="flight">0 kg</span>
+    </div>
+  </div>
+
+  <section aria-labelledby="cats-heading">
+    <h2 id="cats-heading">Scope 3 framework reference</h2>
+    <p class="lede" style="margin-bottom:12px;">The GHG Protocol defines 15 Scope 3 categories. Category 6 (highlighted) is calculated above from real data &mdash; the rest are listed here to show where they'd sit in a full inventory.</p>
+    <div class="cat-grid" id="cat-grid"></div>
+  </section>
+
+  <section aria-labelledby="results-heading">
+    <h2 id="results-heading">Result</h2>
+    <div class="results-grid">
+      <div class="hero-card">
+        <span class="tag">Total</span>
+        <span class="figure mono" id="total-figure">0.000</span>
+        <span class="unit">tonnes CO2e</span>
+      </div>
+      <div class="chart-card">
+        <svg id="donut" width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Scope 1, 2 and 3 breakdown"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:16px;">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Activity</th>
+            <th>Scope</th>
+            <th>Quantity</th>
+            <th>Factor</th>
+            <th>Data quality</th>
+            <th class="num">Result</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="method">
+    <span><strong>Why only Scope 1, 2 and Category 6:</strong> these are the categories where activity data is directly collectable &mdash; utility bills, fuel receipts, travel bookings. The remaining Scope 3 categories typically need supplier engagement or spend-based estimation, which is a data-collection problem more than a calculation one, so they're shown as a framework here rather than populated with placeholder numbers.</span>
+    <span><strong>Relevance to SECR:</strong> the Scope 1 and 2 figures this tool produces are what a UK Streamlined Energy and Carbon Reporting (SECR) disclosure requires &mdash; same factors, same method.</span>
+    <span><strong>Data quality:</strong> <span class="quality-badge measured">Measured</span> means the figure comes from an actual meter reading, invoice or receipt. <span class="quality-badge estimated">Estimated</span> means it's a spend-based or approximate figure &mdash; standard GHG Protocol practice when primary data isn't available, but lower confidence.</span>
+    <span>Built by Charlotte Sim as a working demonstration of Scope 1&ndash;3 GHG Protocol calculation. Factors sourced directly from <a href="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting" target="_blank" rel="noopener">UK Government Conversion Factors for Company Reporting</a>. Not a substitute for a full corporate GHG inventory, which would draw on the complete published dataset across all activity types.</span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var FACTORS = {
+    gas:    { f: 0.18231, scope: 1, label: "Natural gas" },
+    diesel: { f: 2.58354, scope: 1, label: "Diesel (owned vehicles)" },
+    petrol: { f: 2.07500, scope: 1, label: "Petrol (owned vehicles)" },
+    elec:   { f: 0.13096, scope: 2, label: "Grid electricity" },
+    rail:   { f: 0.03546, scope: 3, label: "Rail" },
+    flight: { f: 0.12576, scope: 3, label: "Flights, short-haul economy" }
+  };
+
+  var CATEGORIES = [
+    "Purchased goods & services", "Capital goods", "Fuel- and energy-related activities",
+    "Upstream transportation & distribution", "Waste generated in operations",
+    "Business travel", "Employee commuting", "Upstream leased assets",
+    "Downstream transportation & distribution", "Processing of sold products",
+    "Use of sold products", "End-of-life treatment of sold products",
+    "Downstream leased assets", "Franchises", "Investments"
+  ];
+
+  var EXAMPLE = {
+    gas: 18500, diesel: 420, petrol: 0, elec: 9200, rail: 3100, flight: 850
+  };
+  var EXAMPLE_QUALITY = {
+    gas: "measured", diesel: "measured", petrol: "measured",
+    elec: "measured", rail: "estimated", flight: "estimated"
+  };
+
+  var scopeColor = { 1: "var(--scope1)", 2: "var(--scope2)", 3: "var(--scope3)" };
+
+  function num(id) {
+    var el = document.querySelector('[data-key="' + id + '"]');
+    var v = parseFloat(el.value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function quality(id) {
+    var el = document.querySelector('[data-key="' + id + '-q"]');
+    return el.value;
+  }
+
+  function render() {
+    var scopeTotals = { 1: 0, 2: 0, 3: 0 };
+    var rows = [];
+
+    Object.keys(FACTORS).forEach(function (key) {
+      var cfg = FACTORS[key];
+      var qty = num(key);
+      var kg = qty * cfg.f;
+      scopeTotals[cfg.scope] += kg;
+      document.querySelector('[data-result="' + key + '"]').textContent = kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + " kg";
+      if (qty > 0) {
+        rows.push({ key: key, cfg: cfg, qty: qty, kg: kg, q: quality(key) });
+      }
+    });
+
+    var totalKg = scopeTotals[1] + scopeTotals[2] + scopeTotals[3];
+    var totalT = totalKg / 1000;
+    document.getElementById("total-figure").textContent = totalT.toLocaleString('en-GB', { maximumFractionDigits: 3 });
+
+    // table
+    var tbody = document.getElementById("ledger-body");
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      var trEmpty = document.createElement("tr");
+      trEmpty.innerHTML = '<td colspan="6" style="color:var(--muted); font-style:italic;">Enter activity data above, or load the example, to see a breakdown.</td>';
+      tbody.appendChild(trEmpty);
+    }
+    rows.sort(function (a, b) { return a.cfg.scope - b.cfg.scope; });
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      var badgeClass = r.q === "measured" ? "measured" : "estimated";
+      var badgeText = r.q === "measured" ? "Measured" : "Estimated";
+      tr.innerHTML =
+        '<td>' + r.cfg.label + '</td>' +
+        '<td>Scope ' + r.cfg.scope + '</td>' +
+        '<td class="num mono">' + r.qty.toLocaleString('en-GB') + '</td>' +
+        '<td class="factor-source mono">' + r.cfg.f + '</td>' +
+        '<td><span class="quality-badge ' + badgeClass + '">' + badgeText + '</span></td>' +
+        '<td class="num mono">' + r.kg.toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' kg</td>';
+      tbody.appendChild(tr);
+    });
+
+    renderDonut(scopeTotals, totalKg);
+    renderLegend(scopeTotals, totalKg);
+  }
+
+  function renderDonut(scopeTotals, totalKg) {
+    var svg = document.getElementById("donut");
+    svg.innerHTML = "";
+    var cx = 70, cy = 70, r = 54, stroke = 20;
+    var circumference = 2 * Math.PI * r;
+
+    if (totalKg <= 0) {
+      var bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      bg.setAttribute("cx", cx); bg.setAttribute("cy", cy); bg.setAttribute("r", r);
+      bg.setAttribute("fill", "none");
+      bg.setAttribute("stroke", "var(--grid)");
+      bg.setAttribute("stroke-width", stroke);
+      svg.appendChild(bg);
+      return;
+    }
+
+    var offset = 0;
+    [1, 2, 3].forEach(function (s) {
+      var val = scopeTotals[s];
+      if (val <= 0) return;
+      var frac = val / totalKg;
+      var len = frac * circumference;
+      var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", cx); circle.setAttribute("cy", cy); circle.setAttribute("r", r);
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", scopeColor[s]);
+      circle.setAttribute("stroke-width", stroke);
+      circle.setAttribute("stroke-dasharray", len + " " + (circumference - len));
+      circle.setAttribute("stroke-dashoffset", -offset);
+      circle.setAttribute("transform", "rotate(-90 " + cx + " " + cy + ")");
+      circle.setAttribute("stroke-linecap", "butt");
+      var title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.textContent = "Scope " + s + ": " + (val / 1000).toLocaleString('en-GB', { maximumFractionDigits: 3 }) + " t (" + Math.round(frac * 100) + "%)";
+      circle.appendChild(title);
+      svg.appendChild(circle);
+      offset += len;
+    });
+  }
+
+  function renderLegend(scopeTotals, totalKg) {
+    var legend = document.getElementById("legend");
+    legend.innerHTML = "";
+    [1, 2, 3].forEach(function (s) {
+      var val = scopeTotals[s];
+      var pct = totalKg > 0 ? Math.round((val / totalKg) * 100) : 0;
+      var row = document.createElement("div");
+      row.className = "legend-row";
+      row.innerHTML =
+        '<span class="legend-swatch" style="background:' + scopeColor[s] + '"></span>' +
+        '<span>Scope ' + s + '</span>' +
+        '<span class="legend-val mono">' + (val / 1000).toLocaleString('en-GB', { maximumFractionDigits: 3 }) + ' t &middot; ' + pct + '%</span>';
+      legend.appendChild(row);
+    });
+  }
+
+  function renderCategories() {
+    var grid = document.getElementById("cat-grid");
+    grid.innerHTML = "";
+    CATEGORIES.forEach(function (name, i) {
+      var n = i + 1;
+      var chip = document.createElement("div");
+      chip.className = "cat-chip" + (n === 6 ? " active" : "");
+      chip.innerHTML = '<span class="n">' + n + '</span><span>' + name + (n === 6 ? ' &mdash; calculated above' : '') + '</span>';
+      grid.appendChild(chip);
+    });
+  }
+
+  var usingExample = false;
+
+  function updateExampleBadge() {
+    var badge = document.getElementById("example-badge");
+    badge.style.display = usingExample ? "inline-flex" : "none";
+  }
+
+  function loadExample() {
+    Object.keys(EXAMPLE).forEach(function (key) {
+      document.querySelector('[data-key="' + key + '"]').value = EXAMPLE[key];
+      document.querySelector('[data-key="' + key + '-q"]').value = EXAMPLE_QUALITY[key];
+    });
+    usingExample = true;
+    updateExampleBadge();
+    render();
+  }
+
+  document.querySelectorAll('input[type="number"], select.quality').forEach(function (el) {
+    el.addEventListener("input", function () { usingExample = false; updateExampleBadge(); render(); });
+    el.addEventListener("change", function () { usingExample = false; updateExampleBadge(); render(); });
+  });
+
+  document.getElementById("btn-example").addEventListener("click", loadExample);
+
+  document.getElementById("btn-clear").addEventListener("click", function () {
+    document.querySelectorAll('input[type="number"]').forEach(function (el) { el.value = ""; });
+    document.querySelectorAll('select.quality').forEach(function (el) { el.value = "measured"; });
+    usingExample = false;
+    updateExampleBadge();
+    render();
+  });
+
+  renderCategories();
+  loadExample();
+})();
+</script>
+
+</body>
+</html>
