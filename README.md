@@ -1,8 +1,8 @@
 # Scope Ledger
 
-A live **GHG Protocol Scope 1-3 calculator**. Job ads keep asking for "GHG Protocol familiarity" —
-this is what that actually means in practice, built rather than just claimed: real UK Government
-emission factors, correctly split across Scope 1, 2 and 3, sourced and labelled on the page.
+A plain-English **carbon footprint calculator** for an organisation's fuel, electricity and
+business travel, built on the same method and figures used in official UK carbon reporting —
+written to be read and used by a non-technical client, not just a recruiter.
 
 Built by **Charlotte Sim** — Environmental Earth Sciences graduate (University of St Andrews).
 
