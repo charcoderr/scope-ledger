@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scope Ledger — a plain-English carbon footprint calculator</title>
+<title>Scope Ledger: a plain-English carbon footprint calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -413,19 +413,19 @@
   <header class="masthead">
     <div class="eyebrow">Carbon footprint calculator</div>
     <h1>Scope Ledger</h1>
-    <p class="lede">A simple way to see where an organisation's carbon footprint actually comes from — the fuel it burns, the electricity it buys, the travel it takes, the goods it moves and the waste it produces — worked out using the same method and figures used in official UK reporting.</p>
+    <p class="lede">A simple way to see where an organisation's carbon footprint actually comes from: the fuel it burns, the electricity it buys, the travel it takes, the goods it moves and the waste it produces, worked out using the same method and figures used in official UK reporting.</p>
     <p class="source-line">Figures used: <a href="https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026" target="_blank" rel="noopener">UK Government GHG Conversion Factors for Company Reporting 2026</a> (DESNZ/DEFRA, published 11 June 2026, updated 31 July 2026).</p>
   </header>
 
   <section aria-labelledby="scopes-heading">
     <h2 id="scopes-heading">How this is organised</h2>
-    <p class="section-intro">Carbon reporting groups emissions into three "scopes." <strong>Scope 1</strong> is fuel burned directly &mdash; a boiler, a vehicle's own tank. <strong>Scope 2</strong> is the electricity bought in. <strong>Scope 3</strong> covers everything else in the wider footprint &mdash; usually the largest share &mdash; and here that means business travel, freight and distribution, and waste, the parts of it most organisations can measure directly from bookings, transport data and waste records rather than estimate from spend.</p>
+    <p class="section-intro">Carbon reporting groups emissions into three "scopes." <strong>Scope 1</strong> is fuel burned directly, like a boiler or a vehicle's own tank. <strong>Scope 2</strong> is the electricity bought in. <strong>Scope 3</strong> covers everything else in the wider footprint, usually the largest share, and here that means business travel, freight and distribution, and waste, the parts of it most organisations can measure directly from bookings, transport data and waste records rather than estimate from spend.</p>
   </section>
 
   <div class="toolbar">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap: wrap;">
       <h2 style="margin:0;">Add your figures</h2>
-      <span class="quality-badge estimated" id="example-badge" style="display:none;">Showing example figures &mdash; edit any field to try your own</span>
+      <span class="quality-badge estimated" id="example-badge" style="display:none;">Showing example figures. Edit any field to try your own</span>
     </div>
     <div style="display:flex; gap:8px;">
       <button class="action" id="btn-example" type="button">Reload example</button>
@@ -627,7 +627,7 @@
   <details class="reference">
     <summary>What "measured" vs "estimated" means, and how the wider Scope 3 categories fit in</summary>
     <div class="reference-body">
-      <p><strong>Data quality:</strong> <span class="quality-badge measured">Measured</span> means the figure comes from an actual meter reading, invoice or receipt. <span class="quality-badge estimated">Estimated</span> means it's an approximate or spend-based figure &mdash; a normal part of carbon reporting when the exact number isn't available, just with lower confidence attached.</p>
+      <p><strong>Data quality:</strong> <span class="quality-badge measured">Measured</span> means the figure comes from an actual meter reading, invoice or receipt. <span class="quality-badge estimated">Estimated</span> means it's an approximate or spend-based figure, a normal part of carbon reporting when the exact number isn't available, just with lower confidence attached.</p>
       <p>The GHG Protocol (the internationally recognised standard this follows) defines 15 Scope 3 categories in total. The four highlighted below are calculated here: business travel (Category 6), freight and distribution (Categories 4 and 9, upstream and downstream use the same distance-based method) and waste generated in operations (Category 5), because these are the categories most organisations can measure directly from bookings, transport data and waste records. The rest usually need supplier data or spend-based estimates to fill in, so they're listed below for reference rather than guessed at.</p>
       <div class="cat-grid" id="cat-grid"></div>
     </div>
@@ -803,7 +803,7 @@
       var active = ACTIVE_CATEGORIES.indexOf(n) !== -1;
       var chip = document.createElement("div");
       chip.className = "cat-chip" + (active ? " active" : "");
-      chip.innerHTML = '<span class="n">' + n + '</span><span>' + name + (active ? ' &mdash; calculated above' : '') + '</span>';
+      chip.innerHTML = '<span class="n">' + n + '</span><span>' + name + (active ? ' (calculated above)' : '') + '</span>';
       grid.appendChild(chip);
     });
   }
