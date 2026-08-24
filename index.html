@@ -122,6 +122,18 @@
   }
   .source-line a { color: var(--ink-2); }
 
+  .about-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .about-note p { font-size: 13.5px; color: var(--ink-2); margin: 0 0 8px; line-height: 1.55; }
+  .about-note p:last-child { margin-bottom: 0; }
+  .about-note a { color: var(--accent); font-weight: 500; }
+
   h2 {
     font-family: "Fraunces", Georgia, serif;
     font-size: 21px;
@@ -416,6 +428,11 @@
     <p class="lede">A simple way to see where an organisation's carbon footprint actually comes from: the fuel it burns, the electricity it buys, the travel it takes, the goods it moves and the waste it produces, worked out using the same method and figures used in official UK reporting.</p>
     <p class="source-line">Figures used: <a href="https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026" target="_blank" rel="noopener">UK Government GHG Conversion Factors for Company Reporting 2026</a> (DESNZ/DEFRA, published 11 June 2026, updated 31 July 2026).</p>
   </header>
+
+  <section class="about-note" aria-label="About this tool">
+    <p>I built this because "Scope 1-3" and "GHG Protocol" kept appearing as requirements I could talk about but not prove. This applies the actual method: real UK Government conversion factors, correctly scoped and categorised, with every entry tagged by data quality, the same distinction used in real corporate GHG inventories.</p>
+    <p>I checked every figure against the live 2026 government dataset on 24 August 2026 and corrected one, the rail travel factor, which had gone stale since the tool was first built. Easy to miss, easy to get wrong, and the kind of check I'd rather build the habit of doing properly. Built by <a href="https://www.linkedin.com/in/charlotte-sim-baa311178" target="_blank" rel="noopener">Charlotte Sim</a>, an Earth and Environmental Sciences graduate from the University of St Andrews.</p>
+  </section>
 
   <section aria-labelledby="scopes-heading">
     <h2 id="scopes-heading">How this is organised</h2>
