@@ -10,16 +10,22 @@ Built by **Charlotte Sim** — Environmental Earth Sciences graduate (University
 - **Scope 1** (direct): natural gas, diesel and petrol from owned vehicles/combustion.
 - **Scope 2** (purchased energy): grid electricity, location-based method.
 - **Scope 3, Category 6** (business travel): rail and short-haul economy flights.
+- **Scope 3, Categories 4 & 9** (freight and distribution): road (HGV), rail, sea and air freight,
+  by tonne-km. Upstream and downstream transport use the same distance-based method, so one set of
+  inputs covers both categories depending on which leg of the journey the figure represents.
+- **Scope 3, Category 5** (waste generated in operations): general commercial waste to landfill,
+  and electronic waste (WEEE) sent for recycling.
 - Every entry is tagged **Measured** or **Estimated**, the same data-quality distinction used in
   real corporate GHG inventories.
 - All 15 official GHG Protocol Scope 3 categories are shown as a framework for reference, with
-  Category 6 highlighted as the one actually calculated here — the rest are listed for
-  completeness, not populated with placeholder numbers.
+  Categories 4, 5, 6 and 9 highlighted as the ones actually calculated here — the rest are listed
+  for completeness, not populated with placeholder numbers.
 
-## Why only Scope 1, 2 and Category 6
+## Why only Categories 4, 5, 6 and 9
 These are the categories where activity data is directly collectable — utility bills, fuel
-receipts, travel bookings. The remaining Scope 3 categories typically need supplier engagement or
-spend-based estimation, a data-collection problem more than a calculation one.
+receipts, travel bookings, freight and waste records. The remaining Scope 3 categories typically
+need supplier engagement or spend-based estimation, a data-collection problem more than a
+calculation one.
 
 ## Data
 Core factors from the **UK Government GHG Conversion Factors for Company Reporting 2026**
